@@ -130,7 +130,7 @@ export function isCoop(title = '', season = '') {
 // ---------- categories ----------
 // His own ranking of roles: tier 1 is what he wants most. Finance and banking follow, then accounting and risk.
 const CAT_RULES = [
-  ['t1', /\b(strategic finance|finance (&|and) strategy|strategy (&|and) finance|(corporate|enterprise|business|growth|global|company|product|investment)? ?strateg(y|ist)|strategic (planning|initiatives|projects|operations)|strateg\w* ?(&|and|\/) ?(ops|operations|planning|analytics|insights)|biz ?ops|business op(s|erations)|chief of staff|corp(orate)?\.? dev(elopment)?|m&a|mergers|(management|strategy|business|economic|litigation|financial|healthcare|life sciences) consult\w*|consult(ing|ant)|econo\w*|transaction (advisory|services)|deals?)\b/i],
+  ['t1', /\b(strategic finance|finance (&|and) strategy|strategy (&|and) finance|(corporate|enterprise|business|growth|global|company|product|investment)? ?strateg(y|ist)|strategic (planning|initiatives|projects|operations)|strateg\w* ?(&|and|\/) ?(ops|operations|planning|analytics|insights)|biz ?ops|business op(s|erations)|chief of staff|corp(orate)?\.? dev(elopment)?|m&a|mergers|consult(ing|ant|ants)|econo\w*|transaction (advisory|services)|deals?)\b/i],
   ['t2', /\b(business (analy\w+|intelligence|insights)|financ\w+ analy\w+|analytics|analyst|valuations?|(investment|equity|credit|market|industry) research|research (analyst|associate)|business development|partnerships|commercial (strategy|excellence|analy\w+)|pricing|go[- ]to[- ]market|gtm|rev(enue)? ?op(s|erations)|revenue (strategy|management|growth)|(strategic )?sourcing)\b/i],
   ['t3', /\b(supply chain|procurement|purchasing|demand planning|supply planning|inventory|logistics|manufacturing operations|operations (analyst|intern|associate|management|excellence)|operational excellence|(program|project) manage\w*|sales operations|transportation)\b/i],
   ['fin', /\b(financ\w*|fp&a|treasury|budget\w*|controller\w*|investor relations|cash management)\b/i],
@@ -144,11 +144,17 @@ const OTHER_TRADE_RE =
 const CORE_RE =
   /\b(investment bank\w*|financ(e|ial)|accounting|audit\w*|tax|equity research|econo\w*|treasury|capital markets?|wealth|asset management|private equity|actuar\w*|underwrit\w*|fp&a|corporate development|corporate strategy|strategy (&|and) (ops|operations)|business (operations|analy\w+)|revenue operations|sales operations|manufacturing operations|supply chain|procurement|sourcing|pricing|management consult\w*|strategy consult\w*|consulting intern|valuations?)\b/i;
 
+const SIDE_CONSULT_RE = /\b(technolog\w*|technical|it|ai|digital|sap|oracle|implementation|integrations?|lighting|sales|people|hr|design|energy|environmental|solutions?|actuarial|property)\b/i;
+const ABROAD_RE = /\([mfwdxh]\s*\/\s*[mfwdxh]|\bpraktik|\bwerkstud|\bstage\b|\bstagiaire|\bwilla\b/i; // German and French postings
+const NOT_STUDENT_RE = /\b(apprentice\w*|mechatronic\w*|technician|high school|graduate[- ]level)\b/i;
+
 /** Returns an array like ['t1','fin'], or ['other']. */
 export function categoriesOf(title = '') {
   const t = String(title);
   if (isClearlyNonTech(t)) return ['other'];
   const cats = CAT_RULES.filter(([, re]) => re.test(t)).map(([c]) => c);
+  // Consulting about machines, software, lights or sales is another job than the one he wants.
+  if (cats.includes('t1') && /\bconsult/i.test(t) && SIDE_CONSULT_RE.test(t) && !/\b(strategy|management|business|economic|corporate)\b/i.test(t)) cats.splice(cats.indexOf('t1'), 1);
   // "Analyst" alone says little: a Summer Analyst at a bank is banking.
   if (cats.includes('t2') && /\bsummer analyst\b/i.test(t) && !/\b(business|financial|research|data|valuation) analyst|analytics|valuation|research\b/i.test(t)) { cats.splice(cats.indexOf('t2'), 1); if (!cats.includes('ib')) cats.push('ib'); }
   return cats.length ? cats : ['other'];
@@ -159,7 +165,7 @@ export const TECH_CATS = new Set(CAT_RULES.map(([c]) => c)); // the engine keeps
 /** Clearly another trade. What is left over ("2027 Summer Internship") is kept as 'other' for the companies in tiers.json. */
 export function isClearlyNonTech(title = '') {
   const t = String(title);
-  return HARD_TECH_RE.test(t) || (OTHER_TRADE_RE.test(t) && !CORE_RE.test(t));
+  return HARD_TECH_RE.test(t) || ABROAD_RE.test(t) || NOT_STUDENT_RE.test(t) || (OTHER_TRADE_RE.test(t) && !CORE_RE.test(t));
 }
 
 // ---------- locations ----------

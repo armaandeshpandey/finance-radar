@@ -13,7 +13,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 // Bump whenever filtering/classification rules change. The first poll of each source under new
 // rules is a baseline: jobs the new rules newly accept are not reported as fresh postings.
-export const RULES_VERSION = 5; // raise it when the title rules change, so every board is read again
+export const RULES_VERSION = 6; // raise it when the title rules change, so every board is read again
 const LIVE_GAP = 2 * HOUR;    // a board unpolled for longer than this can't time what appears on it
 const REOPEN_GAP = 12 * HOUR; // gone at least this long, then back: a reopen, not a flaky poll
 const UNREAD = 21 * DAY;      // a posting whose own site refuses us or is down stays this long, marked as unchecked

@@ -1,21 +1,14 @@
 name: radar
-# Looks at the employers' job boards about every 15 minutes and saves what it finds on the `data` branch.
-# GitHub's own timer is unreliable, so each run starts the next one; the timer below only restarts a broken chain.
-# To pause it: repo Settings, Secrets and variables, Actions, Variables, RADAR_LOOP = off.
+# Looks at the employers' job boards twice an hour (GitHub may start late) and saves what it finds on the `data` branch.
+# To pause it: Actions tab, radar, the ... menu, Disable workflow.
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '11,41 * * * *'
   workflow_dispatch:
-    inputs:
-      force:
-        description: Run even if the Mac runner is live
-        type: boolean
-        default: false
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: radar
@@ -24,10 +17,8 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
-      - name: Note start time
-        run: echo "RUN_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
@@ -39,21 +30,4 @@ jobs:
         id: sweep
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node radar/run.mjs once --runner actions ${{ inputs.force && '--force' || '' }}
-      - name: Schedule the next run
-        if: always() && vars.RADAR_LOOP != 'off'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SKIPPED: ${{ steps.sweep.outputs.skipped }}
-        run: |
-          spacing=900
-          wait=$(( spacing - ( $(date +%s) - RUN_START ) ))
-          [ "$wait" -gt 0 ] && sleep "$wait"
-          waiting=$(gh run list --workflow radar.yml --limit 20 --json status \
-            -q '[.[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or .status=="requested")] | length')
-          if [ "$waiting" = "0" ]; then
-            gh workflow run radar.yml --ref main
-            echo "next run dispatched"
-          else
-            echo "a run is already queued ($waiting); not dispatching another"
-          fi
+        run: node radar/run.mjs once --runner actions

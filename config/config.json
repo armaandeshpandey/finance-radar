@@ -1,5 +1,5 @@
 {
-  "repo": "OWNER/finance-radar",
+  "repo": "armaandeshpandey/finance-radar",
   "dataBranch": "data",
   "minStart": "2027-04",
   "keepClosedDays": 21,
@@ -7,7 +7,7 @@
   "actions": {
     "budgetSeconds": 420,
     "concurrency": 24,
-    "minIntervalSeconds": 2400
+    "minIntervalSeconds": 1500
   },
   "mac": {
     "concurrency": 16,
