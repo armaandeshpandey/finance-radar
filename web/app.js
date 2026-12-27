@@ -280,11 +280,12 @@ function visibleJobs() {
       const wa = windowLeft(a) > 0, wb = windowLeft(b) > 0;
       if (wa !== wb) return wa ? -1 : 1;
       if (wa) return (areaRank(a) - areaRank(b)) || (tierRank(a) - tierRank(b)) || ((b._t || 0) - (a._t || 0));
-      return ((b._t || 0) - (a._t || 0)) || (b.fs - a.fs);
+      return (days(a) - days(b)) || (areaRank(a) - areaRank(b)) || (tierRank(a) - tierRank(b)) || ((b._t || 0) - (a._t || 0)) || (b.fs - a.fs);
     });
   }
   return out;
 }
+const days = (j) => (j._t ? Math.floor((Date.now() - j._t) / DAY) : 9999); // his ranking decides inside each day
 const areaRank = (j) => { const i = ['t1', 't2', 'fin', 'ib', 't3'].findIndex((c) => (j.k || []).includes(c)); return i < 0 ? 9 : i; };
 const tierRank = (j) => (j.tr === 'S' ? 0 : j.tr === 'A' ? 1 : 2);
 const isNew = (j) => (j.lv > S.seenAt || (!j.b && j.fs > S.seenAt)) && !S.tracker.opened[j.id] && !trackItem(j.id);
