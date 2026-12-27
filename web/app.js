@@ -51,8 +51,8 @@ function normCompany(name = '') {
 const CATS = [['t1', 'Tier 1: strategy, bizops, corp dev, consulting'], ['t2', 'Tier 2: analytics, valuation, research, biz dev'], ['t3', 'Tier 3: supply chain, ops, programs'], ['fin', 'Finance'], ['ib', 'Banking & investing'], ['acct', 'Accounting & risk'], ['other', 'Other']];
 const REGIONS = [['us', 'US'], ['remote', 'Remote'], ['ca', 'Canada'], ['intl', 'Intl'], ['unknown', '?']];
 const SEASONS = [['summer', 'Summer 2027'], ['off', 'Off-season'], ['unknown', 'Unspecified']];
-const AGES = [['all', 'Any age'], ['8h', '8-hour window'], ['1h', '1 hour'], ['24h', '24 hours'], ['3d', '3 days'], ['7d', '7 days'], ['30d', '30 days']];
-const APPLY_WINDOW = 8 * HOUR; // the slogan: apply in the first 8 hours
+const AGES = [['all', 'Any age'], ['8h', '3-day window'], ['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days']];
+const APPLY_WINDOW = 3 * DAY; // banks and consultancies fill their interview lists in the first days
 const AGE_MS = { '8h': APPLY_WINDOW, '1h': HOUR, '6h': 6 * HOUR, '24h': DAY, '3d': 3 * DAY, '7d': 7 * DAY, '30d': 30 * DAY };
 const STATUSES = [
   ['To Apply', '#ECEFF1', '#37474F', '#2b3237', '#c9d3d9'],
@@ -217,7 +217,7 @@ function freshTime(j) {
   if (!j.b) return j.pa && j.fs - j.pa > (dateOnly(j.pa) ? 36 * HOUR : 2 * HOUR) ? j.pa : j.fs;
   return j.pa ?? null;
 }
-/** Time left in the 8-hour apply window, or 0 once it has passed / age is unknown. */
+/** Time left in the 3-day apply window, or 0 once it has passed / age is unknown. */
 function windowLeft(j) {
   if (j._t == null || j.st !== 'open' || dayAged(j)) return 0;
   const left = APPLY_WINDOW - (Date.now() - j._t);
@@ -274,17 +274,18 @@ function visibleJobs() {
   if (f.sort === 'tier') out.sort((a, b) => (tierRank(a) - tierRank(b)) || ((b._t || 0) - (a._t || 0)));
   else if (f.sort === 'company') out.sort((a, b) => a.c.localeCompare(b.c) || ((b._t || 0) - (a._t || 0)));
   else {
-    // Newest first, except inside the 8-hour apply window: most prestigious first (S, A, rest),
+    // Newest first, except inside the 3-day apply window: most prestigious first (S, A, rest),
     // Bay Area breaking ties, then newest. The best fresh roles are always at the top.
     out.sort((a, b) => {
       const wa = windowLeft(a) > 0, wb = windowLeft(b) > 0;
       if (wa !== wb) return wa ? -1 : 1;
-      if (wa) return (tierRank(a) - tierRank(b)) || (Number(b._bay) - Number(a._bay)) || ((b._t || 0) - (a._t || 0));
+      if (wa) return (areaRank(a) - areaRank(b)) || (tierRank(a) - tierRank(b)) || ((b._t || 0) - (a._t || 0));
       return ((b._t || 0) - (a._t || 0)) || (b.fs - a.fs);
     });
   }
   return out;
 }
+const areaRank = (j) => { const i = ['t1', 't2', 'fin', 'ib', 't3'].findIndex((c) => (j.k || []).includes(c)); return i < 0 ? 9 : i; };
 const tierRank = (j) => (j.tr === 'S' ? 0 : j.tr === 'A' ? 1 : 2);
 const isNew = (j) => (j.lv > S.seenAt || (!j.b && j.fs > S.seenAt)) && !S.tracker.opened[j.id] && !trackItem(j.id);
 
@@ -420,13 +421,12 @@ function renderList() {
   const hourN = vis.filter((j) => j._t != null && Date.now() - j._t < HOUR).length;
   const windowN = vis.filter((j) => windowLeft(j) && !(trackItem(j.id) && trackItem(j.id).status !== 'To Apply')).length;
   const replyN = Object.values(S.tracker.items).filter((i) => !i.del && i.next === REPLY_TASK && i.nextDate && dayMs(i.nextDate) <= Date.now()).length;
-  $('#motto').innerHTML = `<b>Apply first 8 hours</b><span class="dot">·</span><b>Reply same day</b>
-    <span class="motto-stats">${windowN ? `<button class="linkbtn" data-act="window">${windowN} in the 8-hour window</button>` : '<span class="muted">nothing in the 8-hour window right now</span>'}${replyN ? ` · <button class="linkbtn warn" data-tab="pipeline">${replyN} to reply to today</button>` : ''}</span>`;
+  $('#motto').innerHTML = `<b>Apply in the first 3 days</b><span class="dot">·</span><b>Reply same day</b>
+    <span class="motto-stats">${windowN ? `<button class="linkbtn" data-act="window">${windowN} in the 3-day window</button>` : '<span class="muted">nothing in the 3-day window right now</span>'}${replyN ? ` · <button class="linkbtn warn" data-tab="pipeline">${replyN} to reply to today</button>` : ''}</span>`;
   const dayN = vis.filter((j) => j._t != null && Date.now() - j._t < DAY).length;
   const alerts = (S.health?.alerts || []).filter((a) => a.level === 'warn');
   $('#summary').innerHTML = `
     ${S.error ? `<span class="banner bad">Couldn't refresh: ${esc(S.error)}</span>` : ''}
-    ${alerts.length ? `<button class="banner warnb" data-tab="settings" title="${esc(alerts.map((a) => a.text).join('\n'))}">⚠ ${alerts.length} source${alerts.length > 1 ? 's' : ''} degraded — see Settings</button>` : ''}
     <span><b>${vis.length.toLocaleString()}</b> matching of ${S.jobs.filter((j) => j.st === 'open').length.toLocaleString()} open</span>
     ${newN ? `<span class="new-count">● ${newN} new</span><button class="linkbtn" data-act="seen">Mark all seen</button>` : ''}
     <span class="muted">${hourN} in the last hour · ${dayN} today</span>
@@ -440,7 +440,7 @@ function renderList() {
   let html = '';
   let lastSec = null;
   shown.forEach((j, i) => {
-    const sec = S.filters.sort !== 'new' ? null : windowLeft(j) ? 'Apply now — inside the 8-hour window, most prestigious first' : isNew(j) ? 'New since last visit' : j._t == null ? 'Already open when the radar started' : Date.now() - j._t < DAY ? 'Last 24 hours' : Date.now() - j._t < 7 * DAY ? 'This week' : 'Earlier';
+    const sec = S.filters.sort !== 'new' ? null : windowLeft(j) ? 'Apply now: posted in the last 3 days, your tier 1 first' : isNew(j) ? 'New since last visit' : j._t == null ? 'Already open when the radar started' : Date.now() - j._t < DAY ? 'Last 24 hours' : Date.now() - j._t < 7 * DAY ? 'This week' : 'Earlier';
     if (sec && sec !== lastSec) { html += `<div class="sec">${sec}</div>`; lastSec = sec; }
     html += rowHtml(j, i);
   });
