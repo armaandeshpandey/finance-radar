@@ -1,0 +1,18 @@
+{
+  "repo": "OWNER/finance-radar",
+  "dataBranch": "data",
+  "minStart": "2027-04",
+  "keepClosedDays": 21,
+  "macFreshMinutes": 6,
+  "actions": {
+    "budgetSeconds": 420,
+    "concurrency": 24,
+    "minIntervalSeconds": 2400
+  },
+  "mac": {
+    "concurrency": 16,
+    "publishEverySeconds": 600,
+    "heartbeatEverySeconds": 900,
+    "watchlistReloadMinutes": 180
+  }
+}
