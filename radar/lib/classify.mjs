@@ -116,7 +116,7 @@ export function seasonStart(season = '') {
 /** Keep roles that start at/after minStart ("YYYY-MM"); unknown seasons are kept. */
 const LAST_YEAR = Number(process.env.RADAR_LAST_YEAR || 2028); // summer 2028 too: banks and consultancies hire that far ahead
 export function seasonOk(season, minStart = '2026-11') {
-  const y = String(season).match(/\b(20\d\d)\b/); if (y && Number(y[1]) > LAST_YEAR) return false;
+  const last = String(season).match(/\b(20\d\d)\b/); if (last && Number(last[1]) > LAST_YEAR) return false;
   const s = seasonStart(season);
   if (s == null) return true;
   const [y, mo] = minStart.split('-').map(Number);
