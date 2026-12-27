@@ -25,3 +25,12 @@ export async function discover({ adapters, log = console.error }) {
 }
 
 export async function buildPay() { return {}; } // Levels.fyi only covers tech pay
+
+const DEAD_CODES = new Set([401, 403, 404, 410, 422]);
+/** A board that has only failed with "gone" codes for days is retired, not retried forever. */
+export function isDead(h, now = Date.now()) {
+  if (!h || !h.fails) return false;
+  if (!h.ok && h.fails >= 10) return true;
+  if (h.fails < 5 || !DEAD_CODES.has(h.code)) return false;
+  return now - (h.ok || 0) > 3 * 86_400_000;
+}
