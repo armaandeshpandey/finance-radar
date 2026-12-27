@@ -128,30 +128,29 @@ export function isCoop(title = '', season = '') {
 }
 
 // ---------- categories ----------
+// His own ranking of roles: tier 1 is what he wants most. Finance and banking follow, then accounting and risk.
 const CAT_RULES = [
-  ['ib', /\b(investment bank\w*|m&a|mergers|capital markets?|ecm|dcm|leveraged finance|restructuring|sales (and|&) trading|equity research|equities|global markets|securiti[sz]ation|syndicat\w*|(corporate|commercial|private|retail|business) bank\w*|banking|transaction\w*|valuations?)\b/i],
-  ['inv', /\b(asset manage\w*|invest(ment|ments|or|ing)|portfolio|private (equity|credit|debt|markets?|wealth)|venture|hedge fund|funds?|wealth|fixed income|equity|credit research|trad(ing|er)|securities|financial (advis\w*|plann\w*)|endowment|alternatives|commodit\w*|secondaries)\b/i],
-  ['corp', /\b(financ\w*|fp&a|treasury|corp(orate)? dev(elopment)?|budget\w*|pricing|controller\w*|business analyst|strategy|revenue)\b/i],
-  ['econ', /\b(econo\w*|policy|research analyst|research associate|public finance|antitrust|macro\w*|monetary|federal reserve|statistic\w*|assistant examiner)\b/i],
-  ['acct', /\b(account(ing|ant)\w*|audit\w*|tax|assurance|payroll)\b/i],
-  ['risk', /\b(risk|actuar\w*|underwrit\w*|insurance|compliance|credit|claims|aml|kyc|loans?|lending|mortgage)\b/i],
-  ['re', /\b(real estate|reit|acquisitions?|property|leasing|land)\b/i],
-  ['cons', /\b(consult\w*|advisory|deals?)\b/i],
-  ['quant', /\b(quant\w*|algorithmic|market mak\w*|strats)\b/i],
+  ['t1', /\b(strategic finance|finance (&|and) strategy|strategy (&|and) finance|(corporate|enterprise|business|growth|global|company|product|investment)? ?strateg(y|ist)|strategic (planning|initiatives|projects|operations)|strateg\w* ?(&|and|\/) ?(ops|operations|planning|analytics|insights)|biz ?ops|business op(s|erations)|chief of staff|corp(orate)?\.? dev(elopment)?|m&a|mergers|(management|strategy|business|economic|litigation|financial|healthcare|life sciences) consult\w*|consult(ing|ant)|econo\w*|transaction (advisory|services)|deals?)\b/i],
+  ['t2', /\b(business (analy\w+|intelligence|insights)|financ\w+ analy\w+|analytics|analyst|valuations?|(investment|equity|credit|market|industry) research|research (analyst|associate)|business development|partnerships|commercial (strategy|excellence|analy\w+)|pricing|go[- ]to[- ]market|gtm|rev(enue)? ?op(s|erations)|revenue (strategy|management|growth)|(strategic )?sourcing)\b/i],
+  ['t3', /\b(supply chain|procurement|purchasing|demand planning|supply planning|inventory|logistics|manufacturing operations|operations (analyst|intern|associate|management|excellence)|operational excellence|(program|project) manage\w*|sales operations|transportation)\b/i],
+  ['fin', /\b(financ\w*|fp&a|treasury|budget\w*|controller\w*|investor relations|cash management)\b/i],
+  ['ib', /\b(investment bank\w*|capital markets?|ecm|dcm|leveraged finance|restructuring|sales (and|&) trading|equit(y|ies)|global markets|securiti[sz]ation|bank(ing|er)?|asset manage\w*|invest(ment|ments|or|ing)|portfolio|private (equity|credit|debt|markets?|wealth)|venture|hedge fund|funds?|wealth|fixed income|trad(ing|er)|securities|commodit\w*|real estate|reit|acquisitions?)\b/i],
+  ['acct', /\b(account(ing|ant)\w*|audit\w*|tax|assurance|payroll|risk|actuar\w*|underwrit\w*|insurance|compliance|credit|claims|aml|kyc|loans?|lending|mortgage)\b/i],
 ];
 // Jobs of another trade, whatever the employer: they never belong here.
+const HARD_TECH_RE = /\b(software|engineer\w*|developer|swe|sde|devops|cyber\w*|security|machine learning|ml|data scien\w*|data engineer\w*|scientist|quant|quants|quantitative (research\w*|trad\w*|develop\w*|analyst|strateg\w*)|algorithmic|robot\w*|firmware|hardware)\b/i;
 const OTHER_TRADE_RE =
-  /\b(software|engineer\w*|developer|swe|sde|devops|cyber\w*|information security|security|machine learning|ai|ml|data scien\w*|robot\w*|hardware|firmware|network\w*|technolog(y|ist)|information systems|it|ux|product design\w*|mechanical|electrical|civil|chemical|manufacturing|construction|laborator\w*|clinical|nurs\w*|pharm\w*|medical|biolog\w*|chemist\w*|legal|law|attorney|paralegal|marketing|social media|content|communications|public relations|graphic|video|journalis\w*|human resources|hr|people|recruit\w*|talent|merchandis\w*|store|warehouse|culinary|hospitality|event\w*|sports?|teacher|tutor|library|museum)\b/i;
-const FINANCE_CORE_RE =
-  /\b(investment bank\w*|financ(e|ial)|accounting|audit\w*|tax|equity research|trad(ing|er)|econo\w*|treasury|capital markets?|wealth|asset management|private equity|actuar\w*|underwrit\w*|fp&a|corporate development|investments?|credit)\b/i;
-const HARD_TECH_RE = /\b(software|engineer\w*|developer|swe|sde|devops|cyber\w*|security|machine learning|data scien\w*)\b/i;
+  /\b(ai|network\w*|technolog(y|ist)|information systems|it|ux|product design\w*|mechanical|electrical|civil|chemical|manufacturing|construction|laborator\w*|clinical|nurs\w*|pharm\w*|medical|biolog\w*|chemist\w*|legal|law|attorney|paralegal|marketing|social media|content|brand|communications|public relations|graphic|video|journalis\w*|human resources|hr|people|recruit\w*|talent|merchandis\w*|store|warehouse|culinary|hospitality|event\w*|sports?|teacher|tutor|library|museum|sales (representative|associate|development)|environmental|sustainability|safety|quality|field|fundraising|community)\b/i;
+const CORE_RE =
+  /\b(investment bank\w*|financ(e|ial)|accounting|audit\w*|tax|equity research|econo\w*|treasury|capital markets?|wealth|asset management|private equity|actuar\w*|underwrit\w*|fp&a|corporate development|corporate strategy|strategy (&|and) (ops|operations)|business (operations|analy\w+)|revenue operations|sales operations|manufacturing operations|supply chain|procurement|sourcing|pricing|management consult\w*|strategy consult\w*|consulting intern|valuations?)\b/i;
 
-/** Returns an array like ['ib','inv'], or ['other']. */
+/** Returns an array like ['t1','fin'], or ['other']. */
 export function categoriesOf(title = '') {
   const t = String(title);
-  if (HARD_TECH_RE.test(t) || (OTHER_TRADE_RE.test(t) && !FINANCE_CORE_RE.test(t))) return ['other'];
+  if (isClearlyNonTech(t)) return ['other'];
   const cats = CAT_RULES.filter(([, re]) => re.test(t)).map(([c]) => c);
-  if (!cats.length && /\bsummer analyst\b/i.test(t)) cats.push('ib');
+  // "Analyst" alone says little: a Summer Analyst at a bank is banking.
+  if (cats.includes('t2') && /\bsummer analyst\b/i.test(t) && !/\b(business|financial|research|data|valuation) analyst|analytics|valuation|research\b/i.test(t)) { cats.splice(cats.indexOf('t2'), 1); if (!cats.includes('ib')) cats.push('ib'); }
   return cats.length ? cats : ['other'];
 }
 
@@ -160,7 +159,7 @@ export const TECH_CATS = new Set(CAT_RULES.map(([c]) => c)); // the engine keeps
 /** Clearly another trade. What is left over ("2027 Summer Internship") is kept as 'other' for the companies in tiers.json. */
 export function isClearlyNonTech(title = '') {
   const t = String(title);
-  return HARD_TECH_RE.test(t) || (OTHER_TRADE_RE.test(t) && !FINANCE_CORE_RE.test(t));
+  return HARD_TECH_RE.test(t) || (OTHER_TRADE_RE.test(t) && !CORE_RE.test(t));
 }
 
 // ---------- locations ----------

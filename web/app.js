@@ -48,7 +48,7 @@ function normCompany(name = '') {
 }
 
 // ---------- constants ----------
-const CATS = [['ib', 'Banking'], ['inv', 'Investing'], ['corp', 'Corporate finance'], ['econ', 'Economics'], ['acct', 'Accounting'], ['risk', 'Risk'], ['re', 'Real estate'], ['cons', 'Consulting'], ['quant', 'Quant'], ['other', 'Other']];
+const CATS = [['t1', 'Tier 1: strategy, bizops, corp dev, consulting'], ['t2', 'Tier 2: analytics, valuation, research, biz dev'], ['t3', 'Tier 3: supply chain, ops, programs'], ['fin', 'Finance'], ['ib', 'Banking & investing'], ['acct', 'Accounting & risk'], ['other', 'Other']];
 const REGIONS = [['us', 'US'], ['remote', 'Remote'], ['ca', 'Canada'], ['intl', 'Intl'], ['unknown', '?']];
 const SEASONS = [['summer', 'Summer 2027'], ['off', 'Off-season'], ['unknown', 'Unspecified']];
 const AGES = [['all', 'Any age'], ['8h', '8-hour window'], ['1h', '1 hour'], ['24h', '24 hours'], ['3d', '3 days'], ['7d', '7 days'], ['30d', '30 days']];
@@ -77,7 +77,7 @@ const MODES = ['Onsite', 'Hybrid', 'Remote'];
 const SOURCES = ['Company Site', 'Referral', 'Recruiter Reached Out', 'LinkedIn', 'Handshake', 'Job Board', 'Career Fair', 'Cold Email', 'Other'];
 const PRIORITIES = ['Dream', 'High', 'Medium', 'Low'];
 const DEFAULT_FILTERS = {
-  seasons: ['summer', 'off', 'unknown'], cats: ['ib', 'inv', 'corp', 'econ', 'other'], regions: ['us', 'remote', 'unknown'],
+  seasons: ['summer', 'off', 'unknown'], cats: ['t1', 't2', 'fin'], regions: ['us', 'remote', 'unknown'],
   tier: 'all', age: 'all', hideGrad: true, hideDone: true, openOnly: true, bayOnly: false, sort: 'new',
 };
 const BAY_RE = /\b(san francisco|sf|bay area|silicon valley|palo alto|mountain view|menlo park|sunnyvale|san jose|santa clara|cupertino|redwood city|redwood shores|san mateo|foster city|south san francisco|burlingame|san bruno|millbrae|oakland|berkeley|emeryville|alameda|fremont|newark|union city|hayward|milpitas|los gatos|saratoga|campbell|los altos|pleasanton|livermore|san ramon|dublin, ca|walnut creek|san carlos|belmont|brisbane|daly city|richmond, ca|novato|san rafael)\b/i;
