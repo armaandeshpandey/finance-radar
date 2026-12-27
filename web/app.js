@@ -50,7 +50,7 @@ function normCompany(name = '') {
 // ---------- constants ----------
 const CATS = [['t1', 'Tier 1: strategy, bizops, corp dev, consulting'], ['t2', 'Tier 2: analytics, valuation, research, biz dev'], ['t3', 'Tier 3: supply chain, ops, programs'], ['fin', 'Finance'], ['ib', 'Banking & investing'], ['acct', 'Accounting & risk'], ['other', 'Other']];
 const REGIONS = [['us', 'US'], ['remote', 'Remote'], ['ca', 'Canada'], ['intl', 'Intl'], ['unknown', '?']];
-const SEASONS = [['summer', 'Summer 2027'], ['off', 'Off-season'], ['unknown', 'Unspecified']];
+const SEASONS = [['summer', 'Summer 2027'], ['s28', 'Summer 2028'], ['off', 'Off-season'], ['unknown', 'Unspecified']];
 const AGES = [['all', 'Any age'], ['8h', '3-day window'], ['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days']];
 const APPLY_WINDOW = 3 * DAY; // banks and consultancies fill their interview lists in the first days
 const AGE_MS = { '8h': APPLY_WINDOW, '1h': HOUR, '6h': 6 * HOUR, '24h': DAY, '3d': 3 * DAY, '7d': 7 * DAY, '30d': 30 * DAY };
@@ -77,7 +77,7 @@ const MODES = ['Onsite', 'Hybrid', 'Remote'];
 const SOURCES = ['Company Site', 'Referral', 'Recruiter Reached Out', 'LinkedIn', 'Handshake', 'Job Board', 'Career Fair', 'Cold Email', 'Other'];
 const PRIORITIES = ['Dream', 'High', 'Medium', 'Low'];
 const DEFAULT_FILTERS = {
-  seasons: ['summer', 'off', 'unknown'], cats: ['t1', 't2', 'fin'], regions: ['us', 'remote'],
+  seasons: ['summer', 'unknown'], cats: ['t1', 't2', 'fin'], regions: ['us', 'remote'],
   tier: 'all', age: 'all', hideGrad: true, hideDone: true, openOnly: true, bayOnly: false, sort: 'new',
 };
 const BAY_RE = /\b(san francisco|sf|bay area|silicon valley|palo alto|mountain view|menlo park|sunnyvale|san jose|santa clara|cupertino|redwood city|redwood shores|san mateo|foster city|south san francisco|burlingame|san bruno|millbrae|oakland|berkeley|emeryville|alameda|fremont|newark|union city|hayward|milpitas|los gatos|saratoga|campbell|los altos|pleasanton|livermore|san ramon|dublin, ca|walnut creek|san carlos|belmont|brisbane|daly city|richmond, ca|novato|san rafael)\b/i;
@@ -236,6 +236,7 @@ function ageLabel(j) {
 function seasonBucket(s) {
   if (!s) return 'unknown';
   if (/^Summer( 2027)?$/.test(s) || s === '2027') return 'summer';
+  if (/^Summer 2028$/.test(s) || s === '2028') return 's28';
   if (/^(Fall|Winter|Spring)/.test(s)) return 'off';
   if (/^Summer 20(2[8-9]|3)/.test(s)) return 'off';
   return 'unknown';

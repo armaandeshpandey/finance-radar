@@ -15,7 +15,7 @@ const DAY = 24 * HOUR;
 // rules is a baseline: jobs the new rules newly accept are not reported as fresh postings.
 // At banks and most firms a Summer Associate is an MBA student; at BCG it is the undergraduate internship.
 const degreeOf = (title, company = '') => degreeTag(title) || (/\bsummer associate\b/i.test(title) && !/boston consulting|\bbcg\b/i.test(company) ? 'mba' : '');
-export const RULES_VERSION = 7; // raise it when the title rules change, so every board is read again
+export const RULES_VERSION = 8; // raise it when the title rules change, so every board is read again
 const LIVE_GAP = 2 * HOUR;    // a board unpolled for longer than this can't time what appears on it
 const REOPEN_GAP = 12 * HOUR; // gone at least this long, then back: a reopen, not a flaky poll
 const UNREAD = 21 * DAY;      // a posting whose own site refuses us or is down stays this long, marked as unchecked
